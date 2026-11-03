@@ -1,6 +1,7 @@
 # Dock Invoice
 
 [![CI](https://github.com/acuments/dock-invoice/actions/workflows/build.yml/badge.svg)](https://github.com/acuments/dock-invoice/actions/workflows/build.yml)
+[![Download](https://img.shields.io/github/v/release/acuments/dock-invoice)](https://github.com/acuments/dock-invoice/releases/latest)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 [![Sample export PDF](https://img.shields.io/badge/sample%20PDF-export%20invoice-blue)](https://github.com/acuments/dock-invoice/blob/main/fixtures/sample-export.pdf)
 
@@ -275,21 +276,37 @@ This installs `fyne` if needed, runs `fyne package -os darwin -release`, and mov
 
 ### Releases
 
-Pre-built binaries are attached to [GitHub Releases](https://github.com/acuments/dock-invoice/releases) when a version tag (`v*`) is pushed:
+Pre-built binaries are attached to [GitHub Releases](https://github.com/acuments/dock-invoice/releases):
 
 | Asset | Platform |
 |-------|----------|
-| `dock-invoice-macos.zip` | macOS (`.app` bundle) |
+| `dock-invoice-macos.zip` | macOS on Apple silicon (`.app` bundle) |
 | `dock-invoice-windows.zip` | Windows (`.exe`) |
 | `dock-invoice-linux.tar.xz` | Linux |
 
-The CI workflow (`.github/workflows/build.yml`) runs tests on push to `main`, pull requests, and manual dispatch. Binary packaging and GitHub Release publishing run only when you push a `v*` tag.
+- **Stable:** push a `v*` tag. That creates a numbered release and is what [Latest](https://github.com/acuments/dock-invoice/releases/latest) points at. Current: [v0.1.0](https://github.com/acuments/dock-invoice/releases/tag/v0.1.0).
+- **Nightly:** every push to `main` (and manual workflow dispatch on `main`) replaces the [Nightly](https://github.com/acuments/dock-invoice/releases/tag/nightly) pre-release with fresh macOS / Windows / Linux builds.
+
+The CI workflow (`.github/workflows/build.yml`) runs tests on push to `main`, pull requests, and manual dispatch. Packaging is skipped on pull requests.
+
+**Open the macOS app for the first time:** The app has an ad hoc signature. Apple did not notarize it. macOS blocks the first launch.
+
+1. Unzip `dock-invoice-macos.zip`.
+2. Move `Dock Invoice Generator.app` to `/Applications`.
+3. Control-click the app and select **Open**.
+4. If macOS shows a block message, open **System Settings > Privacy & Security** and click **Open Anyway**.
+
+If macOS says that the app "is damaged and can't be opened", remove the quarantine attribute:
+
+```sh
+xattr -dr com.apple.quarantine "/Applications/Dock Invoice Generator.app"
+```
 
 ### Windows build
 
 **Option A — GitHub Releases (recommended):** Download `dock-invoice-windows.zip` from the [latest release](https://github.com/acuments/dock-invoice/releases/latest), or push a `v*` tag to trigger a new build.
 
-**Option B — GitHub Actions artifacts:** Push a `v*` tag. The `package` job on `windows-latest` uploads `dock-invoice-windows.zip`.
+**Option B — GitHub Actions artifacts:** Push to `main` or a `v*` tag. The `package` job on `windows-latest` uploads `dock-invoice-windows.zip`.
 
 **Option C — fyne-cross on any host with Docker:**
 
@@ -310,7 +327,7 @@ fyne package -os windows -release
 
 **Option A — GitHub Releases (recommended):** Download `dock-invoice-linux.tar.xz` from the [latest release](https://github.com/acuments/dock-invoice/releases/latest).
 
-**Option B — GitHub Actions artifacts:** Push a `v*` tag; the `package` job on `ubuntu-latest` uploads `dock-invoice-linux.tar.xz`.
+**Option B — GitHub Actions artifacts:** Push to `main` or a `v*` tag; the `package` job on `ubuntu-latest` uploads `dock-invoice-linux.tar.xz`.
 
 **Option C — fyne-cross:**
 
